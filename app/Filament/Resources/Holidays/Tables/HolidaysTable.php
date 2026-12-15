@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\Holidays\Tables;
 
 use App\Enum\HolidayDuration;
+use App\Enum\HolidayType;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
@@ -29,6 +29,11 @@ class HolidaysTable
                 TextColumn::make('duration')
                     ->badge()
                     ->formatStateUsing(fn (HolidayDuration $state): string => $state->label()),
+                TextColumn::make('type')
+                    ->badge()
+                    ->color(fn (HolidayType $state): string => $state === HolidayType::REGULAR ? 'primary' : 'gray')
+                    ->formatStateUsing(fn (HolidayType $state): string => $state->label())
+                    ->sortable(),
                 ToggleColumn::make('is_active')
                     ->label('Active')
                     ->sortable(),

@@ -7,7 +7,6 @@ use App\Enum\LeaveType;
 use App\Models\LeaveRequest;
 use App\Models\OverTimeRequest;
 use App\Models\User;
-use App\Settings\GeneralSettings;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -235,18 +234,6 @@ class LeaveSummaryService
      */
     private function workingDatesBetween(CarbonImmutable $from, CarbonImmutable $to, array $holidays): array
     {
-        /** @var list<int> $workingDays */
-        $workingDays = app(GeneralSettings::class)->workingDays;
-        $holidayLookup = array_flip($holidays);
-        $dates = [];
-
-        for ($cursor = $from; $cursor->lessThanOrEqualTo($to); $cursor = $cursor->addDay()) {
-            if (in_array($cursor->dayOfWeekIso, $workingDays, true)
-                && ! isset($holidayLookup[$cursor->format('Y-m-d')])) {
-                $dates[] = $cursor;
-            }
-        }
-
-        return $dates;
+        return $this->credits->workingDatesBetween($from, $to, $holidays);
     }
 }

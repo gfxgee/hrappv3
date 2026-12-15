@@ -126,6 +126,9 @@ class UserForm
                             ->numeric(),
                         DatePicker::make('date_hired'),
                         DatePicker::make('regular_date'),
+                        DatePicker::make('last_day')
+                            ->label('Last day')
+                            ->helperText('The last working day, when this employee leaves. Payroll stops final pay here.'),
                         Textarea::make('job_description')
                             ->columnSpanFull(),
                     ]),

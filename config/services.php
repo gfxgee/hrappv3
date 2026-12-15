@@ -68,6 +68,13 @@ return [
         'token' => env('PORTAL_API_TOKEN'),
     ],
 
+    'payroll' => [
+        // Shared token the payroll app sends in the X-Payroll-Token header to
+        // read employees, holidays, requests and punches (/api/payroll/*). The
+        // payroll app keeps the same value as HR_APP_TOKEN. Keep it in .env only.
+        'token' => env('PAYROLL_API_TOKEN'),
+    ],
+
     'microsoft' => [
         'client_id' => env('MICROSOFT_CLIENT_ID'),
         'client_secret' => env('MICROSOFT_CLIENT_SECRET'),

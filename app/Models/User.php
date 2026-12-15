@@ -30,7 +30,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Fillable([
     'display_name', 'name', 'first_name', 'last_name', 'middle_name', 'suffix_name',
     'email', 'personal_email', 'password', 'photo', 'sex', 'status', 'active',
-    'bio_metric_id', 'birthday', 'date_hired', 'regular_date', 'phone', 'civil_status',
+    'bio_metric_id', 'birthday', 'date_hired', 'regular_date', 'last_day', 'phone', 'civil_status',
     'employment_status', 'department_id', 'manager_id', 'is_org_head', 'job_title', 'sss', 'phic', 'hdmf_tin',
     'government_documents', 'pc_specifications', 'job_description', 'permanent_address', 'emergency_contact',
 ])]
@@ -56,7 +56,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
     protected function activitylogFields(): array
     {
         return ['name', 'email', 'status', 'active', 'department_id', 'manager_id', 'is_org_head',
-            'job_title', 'employment_status', 'government_documents', 'pc_specifications'];
+            'job_title', 'employment_status', 'last_day', 'government_documents', 'pc_specifications'];
     }
 
     /**
@@ -130,6 +130,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
             'government_documents' => 'array',
             'pc_specifications' => 'array',
             'is_org_head' => 'boolean',
+            'last_day' => 'date',
         ];
     }
 
