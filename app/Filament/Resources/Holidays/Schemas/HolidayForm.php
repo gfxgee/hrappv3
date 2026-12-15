@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Holidays\Schemas;
 
 use App\Enum\HolidayDuration;
+use App\Enum\HolidayType;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -29,6 +30,10 @@ class HolidayForm
                 Select::make('duration')
                     ->options(HolidayDuration::options())
                     ->default(HolidayDuration::FULL_DAY->value)
+                    ->required(),
+                Select::make('type')
+                    ->options(HolidayType::options())
+                    ->helperText('Payroll pays a regular holiday at 200% and a special non-working day at 130%.')
                     ->required(),
                 Toggle::make('is_active')
                     ->label('Active')

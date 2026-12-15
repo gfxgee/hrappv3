@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enum\HolidayDuration;
+use App\Enum\HolidayType;
 use App\Models\Concerns\TracksActivity;
 use Database\Factories\HolidayFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +25,7 @@ class Holiday extends Model
      */
     protected function activitylogFields(): array
     {
-        return ['name', 'emoji', 'date', 'duration', 'is_active', 'description'];
+        return ['name', 'emoji', 'date', 'duration', 'type', 'is_active', 'description'];
     }
 
     /**
@@ -36,6 +37,7 @@ class Holiday extends Model
             'date' => 'date',
             'is_active' => 'boolean',
             'duration' => HolidayDuration::class,
+            'type' => HolidayType::class,
         ];
     }
 

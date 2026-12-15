@@ -3,11 +3,13 @@
 use App\Http\Controllers\Api\BiometricPunchController;
 use App\Http\Controllers\Api\LeaveSummaryController;
 use App\Http\Controllers\Api\OnCallController;
+use App\Http\Controllers\Api\PayrollController;
 use App\Http\Controllers\Api\PortalController;
 use App\Http\Controllers\Api\TodaysLeavesController;
 use App\Http\Controllers\Api\TodaysWfhController;
 use App\Http\Controllers\Api\UpcomingController;
 use App\Http\Middleware\VerifyBiometricWebhookSecret;
+use App\Http\Middleware\VerifyPayrollToken;
 use App\Http\Middleware\VerifyPortalToken;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +47,19 @@ Route::get('on-call/today', [OnCallController::class, 'today'])
 Route::middleware(VerifyPortalToken::class)->prefix('portal')->group(function (): void {
     Route::get('leaves', [PortalController::class, 'leaves'])->name('api.portal.leaves');
     Route::get('holidays', [PortalController::class, 'holidays'])->name('api.portal.holidays');
+});
+
+// Payroll app (read-only): employees, holidays, per-day leave and overtime,
+// attendance corrections and raw biometric punches. Every range endpoint needs
+// ?start=&end= (no defaults). Guarded by the payroll app's shared token in the
+// X-Payroll-Token header.
+Route::middleware(VerifyPayrollToken::class)->prefix('payroll')->group(function (): void {
+    Route::get('employees', [PayrollController::class, 'employees'])->name('api.payroll.employees');
+    Route::get('holidays', [PayrollController::class, 'holidays'])->name('api.payroll.holidays');
+    Route::get('leaves', [PayrollController::class, 'leaves'])->name('api.payroll.leaves');
+    Route::get('overtime', [PayrollController::class, 'overtime'])->name('api.payroll.overtime');
+    Route::get('corrections', [PayrollController::class, 'corrections'])->name('api.payroll.corrections');
+    Route::get('punches', [PayrollController::class, 'punches'])->name('api.payroll.punches');
 });
 
 // Upcoming events within a look-ahead window (?days= overrides the default).

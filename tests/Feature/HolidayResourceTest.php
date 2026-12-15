@@ -1,6 +1,7 @@
 <?php
 
 use App\Enum\HolidayDuration;
+use App\Enum\HolidayType;
 use App\Filament\Resources\Holidays\HolidayResource;
 use App\Filament\Resources\Holidays\Pages\CreateHoliday;
 use App\Filament\Resources\Holidays\Pages\ListHolidays;
@@ -63,6 +64,7 @@ it('creates a holiday', function () {
         ->fillForm([
             'name' => 'Independence Day',
             'date' => '2026-06-12',
+            'type' => HolidayType::REGULAR->value,
             'emoji' => '🇵🇭',
             'description' => '<p>Details with a <a href="https://example.com">source link</a>.</p>',
         ])
@@ -73,6 +75,7 @@ it('creates a holiday', function () {
 
     expect($holiday->is_active)->toBeTrue()
         ->and($holiday->duration)->toBe(HolidayDuration::FULL_DAY)
+        ->and($holiday->type)->toBe(HolidayType::REGULAR)
         ->and($holiday->emoji)->toBe('🇵🇭')
         ->and($holiday->description)->toContain('source link');
 });
@@ -84,6 +87,7 @@ it('creates a holiday without an emoji or description', function () {
         ->fillForm([
             'name' => 'Plain Holiday',
             'date' => '2026-07-04',
+            'type' => HolidayType::SPECIAL->value,
         ])
         ->call('create')
         ->assertHasNoFormErrors();
@@ -102,6 +106,7 @@ it('creates a half-day, inactive holiday', function () {
             'name' => 'Half Day',
             'date' => '2026-12-24',
             'duration' => HolidayDuration::FIRST_HALF->value,
+            'type' => HolidayType::SPECIAL->value,
             'is_active' => false,
         ])
         ->call('create')
@@ -111,4 +116,24 @@ it('creates a half-day, inactive holiday', function () {
 
     expect($holiday->duration)->toBe(HolidayDuration::FIRST_HALF)
         ->and($holiday->is_active)->toBeFalse();
+});
+
+it('requires HR to choose the holiday type', function () {
+    $this->actingAs(holidayManager('hr'));
+
+    Livewire::test(CreateHoliday::class)
+        ->fillForm([
+            'name' => 'Untyped Holiday',
+            'date' => '2026-08-21',
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['type' => 'required']);
+
+    expect(Holiday::where('name', 'Untyped Holiday')->exists())->toBeFalse();
+});
+
+it('defaults existing holidays to regular', function () {
+    $holiday = Holiday::factory()->create();
+
+    expect($holiday->fresh()->type)->toBe(HolidayType::REGULAR);
 });

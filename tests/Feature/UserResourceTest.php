@@ -118,6 +118,17 @@ it('loads the stored payslip link into the edit form for HR/admins', function ()
         ->assertFormSet(['userData.payslip_link' => $link]);
 });
 
+it('lets HR set an employee\'s last day', function () {
+    $user = User::factory()->create();
+
+    Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
+        ->fillForm(['last_day' => '2026-12-31'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($user->fresh()->last_day->toDateString())->toBe('2026-12-31');
+});
+
 it('renders the read-only view page that names link to', function () {
     $user = User::factory()->create(['name' => 'Linked Employee']);
 

@@ -11,6 +11,7 @@ use App\Models\UserData;
 use App\Settings\GeneralSettings;
 use App\Support\TimeOptions;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Throwable;
 
 class LeaveCreditService
@@ -35,6 +36,33 @@ class LeaveCreditService
             ->get(['date'])
             ->map(fn (Holiday $holiday): string => $holiday->date->format('Y-m-d'))
             ->all();
+    }
+
+    /**
+     * The working dates between two dates (inclusive): days of the week in the
+     * general settings' working days, skipping the given holiday dates (all
+     * active holidays when none are given).
+     *
+     * @param  list<string>|null  $holidays  Holiday dates as "Y-m-d" strings.
+     * @return list<CarbonImmutable>
+     */
+    public function workingDatesBetween(CarbonInterface $from, CarbonInterface $to, ?array $holidays = null): array
+    {
+        /** @var list<int> $workingDays */
+        $workingDays = app(GeneralSettings::class)->workingDays;
+        $holidayLookup = array_flip($holidays ?? $this->holidayDates());
+        $dates = [];
+
+        $last = CarbonImmutable::parse($to)->startOfDay();
+
+        for ($cursor = CarbonImmutable::parse($from)->startOfDay(); $cursor->lessThanOrEqualTo($last); $cursor = $cursor->addDay()) {
+            if (in_array($cursor->dayOfWeekIso, $workingDays, true)
+                && ! isset($holidayLookup[$cursor->format('Y-m-d')])) {
+                $dates[] = $cursor;
+            }
+        }
+
+        return $dates;
     }
 
     /**
