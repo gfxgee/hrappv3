@@ -14,6 +14,7 @@ use App\Models\OverTimeRequest;
 use App\Models\User;
 use App\Models\ZktecoAttendance;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 const PAYROLL_TOKEN = 'test-payroll-token';
 
@@ -182,7 +183,23 @@ it('lists every employee in the contract shape', function () {
             'status' => 'active',
             'shift_start' => '09:00',
             'shift_end' => '18:00',
+            'photo_url' => null,
         ]]]);
+});
+
+it('gives the uploaded photo as an absolute URL, and null without one', function () {
+    $withPhoto = User::factory()->create(['photo' => 'avatars/ana.jpg']);
+    $withoutPhoto = User::factory()->create(['photo' => null]);
+    $blankPhoto = User::factory()->create(['photo' => '']);
+
+    $employees = collect(payrollGet('api.payroll.employees')->assertOk()->json('employees'))->keyBy('id');
+
+    expect($employees[$withPhoto->id]['photo_url'])
+        ->toBe(Storage::disk('public')->url('avatars/ana.jpg'))
+        ->toStartWith('http')
+        ->toEndWith('/storage/avatars/ana.jpg')
+        ->and($employees[$withoutPhoto->id]['photo_url'])->toBeNull()
+        ->and($employees[$blankPhoto->id]['photo_url'])->toBeNull();
 });
 
 it('includes inactive and soft-deleted employees as inactive', function () {
@@ -537,7 +554,7 @@ it('exposes no field outside the contract', function (string $route, string $col
 
     expect($body)->not->toContain('SECRET');
 })->with([
-    'employees' => ['api.payroll.employees', 'employees', ['id', 'email', 'name', 'display_name', 'department', 'bio_id', 'date_hired', 'regular_date', 'last_day', 'status', 'shift_start', 'shift_end']],
+    'employees' => ['api.payroll.employees', 'employees', ['id', 'email', 'name', 'display_name', 'department', 'bio_id', 'date_hired', 'regular_date', 'last_day', 'status', 'shift_start', 'shift_end', 'photo_url']],
     'holidays' => ['api.payroll.holidays', 'holidays', ['id', 'date', 'name', 'type', 'duration']],
     'leaves' => ['api.payroll.leaves', 'days', ['request_id', 'email', 'date', 'type', 'hours', 'start_time', 'end_time', 'status']],
     'overtime' => ['api.payroll.overtime', 'days', ['request_id', 'email', 'date', 'hours', 'start_time', 'end_time', 'status']],

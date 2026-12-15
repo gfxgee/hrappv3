@@ -262,6 +262,57 @@ returning nothing.
   them as `number` (not `integer`) in a Power Automate Parse JSON schema.
   Whole values serialise without a decimal (`3`, not `3.0`).
 
+## Payroll app (token-protected)
+
+Read-only feed for the DF payroll app. Unlike the feeds above, every request
+needs the `X-Payroll-Token` header matching `PAYROLL_API_TOKEN`; without it, or
+while the token is unset, the answer is `401`. Every endpoint except
+`employees` requires `?start=YYYY-MM-DD&end=YYYY-MM-DD` (inclusive, no
+defaults); a missing, invalid, reversed or too-long range is `422` with a
+`message`. Dates and times are Asia/Manila; emails are lower-cased and trimmed.
+
+| Endpoint | Range limit | Returns |
+| --- | --- | --- |
+| `GET /api/payroll/employees` | none | `employees` |
+| `GET /api/payroll/holidays` | 400 days | `holidays` |
+| `GET /api/payroll/leaves` | 62 days | `days` (one per working day) |
+| `GET /api/payroll/overtime` | 62 days | `days` (split at midnight) |
+| `GET /api/payroll/corrections` | 62 days | `corrections` |
+| `GET /api/payroll/punches` | 62 days | `punches` (device scans) |
+
+### `GET /api/payroll/employees`
+Everyone, including inactive and soft-deleted people (`status: "inactive"`).
+
+```json
+{
+  "employees": [
+    {
+      "id": 12,
+      "email": "ana@digitalfeet.com",
+      "name": "Ana Reyes",
+      "display_name": "Ana",
+      "department": "Development",
+      "bio_id": "101",
+      "date_hired": "2025-12-21",
+      "regular_date": "2026-06-21",
+      "last_day": null,
+      "status": "active",
+      "shift_start": "10:00",
+      "shift_end": "19:00",
+      "photo_url": "https://hrapp.digitalfeet.com/storage/avatars/ana.jpg"
+    }
+  ]
+}
+```
+
+- `photo_url`: the absolute public URL of the photo HR uploaded (the same file
+  the org chart and the panel avatar show), or `null` when there is none. Never
+  a generated placeholder.
+- `shift_start` / `shift_end`: `HH:MM`, or `null` when unset.
+
+The full contract for the other endpoints is `docs/hr-app-api.md` in the payroll
+app.
+
 ## Outbound Teams events
 
 The app also **pushes** to the Power Automate flow (`services.teams.flow_url`).
