@@ -42,7 +42,7 @@ class PayrollController extends Controller
 
     /**
      * Everyone, including inactive and soft-deleted people, who still get
-     * final pay and appear in reconciliation.
+     * final pay and appear in reconciliation, with their uploaded photo.
      */
     public function employees(): JsonResponse
     {
@@ -63,6 +63,7 @@ class PayrollController extends Controller
                 'status' => $this->employeeStatus($user),
                 'shift_start' => $this->clockTime($user->userData?->time_in),
                 'shift_end' => $this->clockTime($user->userData?->time_out),
+                'photo_url' => $this->photoUrl($user),
             ])
             ->values();
 
@@ -342,6 +343,18 @@ class PayrollController extends Controller
     private function employeeStatus(User $user): string
     {
         return ! $user->trashed() && $user->status === UserStatus::ACTIVE->value ? 'active' : 'inactive';
+    }
+
+    /**
+     * The absolute public URL of the photo HR uploaded (the same file the org
+     * chart and the panel avatar show), or null when there is none. Never a
+     * generated placeholder: payroll draws its own initials for null.
+     */
+    private function photoUrl(User $user): ?string
+    {
+        $url = $user->getFilamentAvatarUrl();
+
+        return $url === null ? null : url($url);
     }
 
     /**
